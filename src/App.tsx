@@ -462,7 +462,11 @@ export default function LTVCACSimulator() {
   // When switching to simple mode, enforce fixed assumptions (scaled by currency)
   const SIMPLE_ASSUMPTIONS: Partial<Inputs> = useMemo(() => getSimpleAssumptions(currencyCode, preset), [currencyCode, preset]);
 
-  const current = useMemo<Inputs>(() => ({ ...inp, ...(simpleMode ? SIMPLE_ASSUMPTIONS : {}) } as Inputs), [inp, simpleMode, SIMPLE_ASSUMPTIONS]);
+  const current = useMemo<Inputs>(() => {
+    const base = { ...inp, ...(simpleMode ? SIMPLE_ASSUMPTIONS : {}) } as Inputs;
+    // Price is already stored as monthly internally, no conversion needed
+    return base;
+  }, [inp, simpleMode, SIMPLE_ASSUMPTIONS]);
 
   const d = useMemo(() => computeDerived(current), [current]);
   const overallTone: "green" | "yellow" | "orange" | "red" | "neutral" = useMemo(() => {
@@ -615,19 +619,18 @@ export default function LTVCACSimulator() {
         {/* Inputs */}
         <div className="lg:col-span-1">
           <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Inputs</h2>
-              <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-xs text-gray-700">
-                  <input type="checkbox" checked={simpleMode} onChange={(e) => setSimpleMode(e.target.checked)} /> Simple mode
-                </label>
-                <div className="inline-flex overflow-hidden rounded-xl border border-gray-300 text-xs">
+            <div className="mb-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="text-lg font-semibold">Inputs</h2>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                  <label className="inline-flex items-center gap-2 text-xs text-gray-700">
+                    <input type="checkbox" checked={simpleMode} onChange={(e) => setSimpleMode(e.target.checked)} /> Simple mode
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div className="inline-flex overflow-hidden rounded-lg border border-gray-300 text-xs">
                   <button
-                    className={`px-3 py-1 ${pricePer === "month" && churnPer === "month" ? "bg-gray-100 text-gray-900" : "bg-white text-gray-700"}`}
+                    className={`px-2.5 py-1.5 ${pricePer === "month" && churnPer === "month" ? "bg-gray-100 text-gray-900" : "bg-white text-gray-700"}`}
                     onClick={() => {
-                      if (pricePer === "year") {
-                        setInp({ ...inp, price: Math.max(0, inp.price / 12), churn: monthlyFromAnnualRate(inp.churn) });
-                      }
                       setPricePer("month");
                       setChurnPer("month");
                     }}
@@ -635,19 +638,18 @@ export default function LTVCACSimulator() {
                     per month
                   </button>
                   <button
-                    className={`border-l border-gray-300 px-3 py-1 ${pricePer === "year" && churnPer === "year" ? "bg-gray-100 text-gray-900" : "bg-white text-gray-700"}`}
+                    className={`border-l border-gray-300 px-2.5 py-1.5 ${pricePer === "year" && churnPer === "year" ? "bg-gray-100 text-gray-900" : "bg-white text-gray-700"}`}
                     onClick={() => {
-                      if (pricePer === "month") {
-                        setInp({ ...inp, price: Math.max(0, inp.price * 12), churn: annualFromMonthlyRate(inp.churn) });
-                      }
                       setPricePer("year");
                       setChurnPer("year");
                     }}
                   >
                     per year
                   </button>
+                    </div>
+                    <button onClick={reset} className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs hover:bg-gray-50 transition-colors">Reset defaults</button>
+                  </div>
                 </div>
-                <button onClick={reset} className="rounded-xl border border-gray-300 px-3 py-1 text-xs hover:bg-gray-50">Reset defaults</button>
               </div>
             </div>
 
